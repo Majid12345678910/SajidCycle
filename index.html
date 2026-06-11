@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sajid Cycle</title>
+<style>
+  :root {
+    --accent: #0f3460;
+    --accent-dark: #0a2348;
+    --accent-soft: rgba(15,52,96,0.1);
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --line: #e8edf3;
+    --green: #16a34a;
+    --red: #dc2626;
+    --amber: #d97706;
+    --shadow: 0 1px 3px rgba(15,23,42,0.06), 0 4px 14px rgba(15,23,42,0.05);
+  }
+  body.dark {
+    --bg: #0b1220;
+    --card: #16203200;
+    --card: #151e2e;
+    --text: #e7edf5;
+    --muted: #8fa1b8;
+    --line: #243044;
+    --accent-soft: rgba(255,255,255,0.08);
+    --shadow: 0 1px 3px rgba(0,0,0,0.4);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; background: var(--bg); color: var(--text); padding-bottom: 76px; transition: background 0.25s; }
+
+  /* ---------- HEADER ---------- */
+  .header { background: var(--card); padding: 14px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 60; }
+  .shop-avatar { width: 42px; height: 42px; border-radius: 13px; background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 800; flex-shrink: 0; }
+  .header-info { flex: 1; min-width: 0; }
+  .header h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header p { font-size: 11px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-date { font-size: 11px; color: var(--muted); text-align: right; font-weight: 600; }
+
+  /* ---------- BOTTOM NAV ---------- */
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--line); display: flex; z-index: 100; padding-bottom: env(safe-area-inset-bottom); }
+  .nav-btn { flex: 1; border: none; background: none; cursor: pointer; padding: 9px 2px 7px; font-size: 10px; font-weight: 700; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .nav-btn span { font-size: 21px; filter: grayscale(1); opacity: 0.55; transition: 0.15s; }
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn.active span { filter: none; opacity: 1; transform: translateY(-1px); }
+  body.dark .nav-btn.active { color: #9cc4ff; }
+
+  /* ---------- LAYOUT ---------- */
+  .page { display: none; padding: 14px 14px 20px; max-width: 600px; margin: 0 auto; }
+  .page.active { display: block; }
+  .card { background: var(--card); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); }
+  .section-title { font-weight: 800; font-size: 12px; color: var(--muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.8px; }
+  .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .link-btn { border: none; background: none; color: var(--accent); font-size: 12px; font-weight: 700; cursor: pointer; }
+  body.dark .link-btn { color: #9cc4ff; }
+
+  /* ---------- BUTTONS / INPUTS ---------- */
+  .btn { border: none; border-radius: 12px; cursor: pointer; font-weight: 700; font-family: inherit; transition: 0.15s; }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--accent); color: #fff; padding: 12px 18px; font-size: 14px; }
+  .btn-success { background: var(--green); color: #fff; padding: 12px 18px; font-size: 14px; }
+  .btn-outline { background: var(--card); color: var(--text); border: 1.5px solid var(--line); padding: 11px 14px; }
+  .btn-danger { background: var(--red); color: #fff; padding: 9px 12px; font-size: 12px; }
+  .btn-ghost { background: var(--accent-soft); color: var(--accent); padding: 8px 11px; font-size: 12px; border-radius: 9px; }
+  body.dark .btn-ghost { color: #b7d3ff; }
+  input, select { width: 100%; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 11px; font-size: 14px; outline: none; background: var(--card); color: var(--text); font-family: inherit; }
+  input:focus, select:focus { border-color: var(--accent); }
+  label { font-size: 12px; color: var(--muted); margin-bottom: 5px; display: block; font-weight: 600; }
+  .form-group { margin-bottom: 12px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+  /* ---------- CHIPS ---------- */
+  .chip-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 3px; margin-bottom: 12px; scrollbar-width: none; }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip { border: 1.5px solid var(--line); background: var(--card); color: var(--muted); border-radius: 20px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; font-family: inherit; }
+  .chip.active { border-color: var(--accent); background: var(--accent); color: #fff; }
+
+  /* ---------- DASHBOARD ---------- */
+  .hero { background: linear-gradient(140deg, var(--accent) 0%, var(--accent-dark) 100%); border-radius: 20px; padding: 16px 16px 18px; color: #fff; margin-bottom: 14px; box-shadow: 0 10px 28px -8px var(--accent); }
+  .hero-chips { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 16px; scrollbar-width: none; }
+  .hero-chips::-webkit-scrollbar { display: none; }
+  .hero-chip { border: none; background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.85); border-radius: 20px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; font-family: inherit; }
+  .hero-chip.active { background: #fff; color: var(--accent); }
+  .hero-label { font-size: 12.5px; opacity: 0.82; font-weight: 600; }
+  .hero-amount { font-size: 37px; font-weight: 800; margin: 3px 0 10px; letter-spacing: -1.2px; }
+  .hero-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .hero-pill { background: rgba(255,255,255,0.15); border-radius: 20px; padding: 5px 12px; font-size: 12px; font-weight: 600; }
+  .hero-pill strong { font-weight: 800; }
+  .qa-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .qa-btn { border: none; border-radius: 15px; padding: 14px; cursor: pointer; font-weight: 800; font-size: 14px; font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .qa-btn:active { transform: scale(0.97); }
+  .qa-sale { background: var(--green); color: #fff; box-shadow: 0 6px 16px -6px var(--green); }
+  .qa-stock { background: var(--card); color: var(--text); border: 1.5px solid var(--line); box-shadow: var(--shadow); }
+  .chart-bars { display: flex; align-items: flex-end; gap: 8px; height: 96px; margin-top: 8px; }
+  .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .chart-bar { width: 100%; max-width: 32px; background: var(--accent); opacity: 0.85; border-radius: 7px 7px 3px 3px; min-height: 4px; }
+  .chart-bar.zero { background: var(--line); }
+  .chart-bar.today { background: var(--green); opacity: 1; }
+  .chart-day { font-size: 10px; color: var(--muted); margin-top: 5px; font-weight: 700; }
+  .chart-amt { font-size: 9px; color: var(--muted); margin-bottom: 3px; font-weight: 700; }
+  .alert-box { background: rgba(220,38,38,0.07); border: 1px solid rgba(220,38,38,0.25); border-radius: 14px; padding: 12px; margin-bottom: 14px; }
+  .alert-title { font-weight: 800; color: var(--red); margin-bottom: 6px; font-size: 13px; }
+  .alert-row { display: flex; justify-content: space-between; padding: 3px 0; font-size: 13px; }
+
+  /* ---------- LIST ROWS ---------- */
+  .row-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13px; gap: 8px; }
+  .row-item:last-child { border-bottom: none; }
+  .row-sub { color: var(--muted); font-size: 11px; }
+  .amt-pos { font-weight: 800; color: var(--green); white-space: nowrap; }
+  .amt-neg { font-weight: 800; color: var(--red); white-space: nowrap; }
+
+  /* ---------- STOCK ---------- */
+  .product-card { background: var(--card); border-radius: 15px; padding: 12px; margin-bottom: 9px; box-shadow: var(--shadow); }
+  .product-main { display: flex; align-items: center; gap: 11px; }
+  .product-emoji { width: 46px; height: 46px; border-radius: 13px; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+  .product-info { flex: 1; min-width: 0; }
+  .product-name { font-weight: 800; font-size: 14.5px; }
+  .product-price { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .product-tags { display: flex; gap: 6px; margin-top: 4px; align-items: center; flex-wrap: wrap; }
+  .tag { background: var(--accent-soft); color: var(--accent); font-size: 10px; font-weight: 800; padding: 2.5px 9px; border-radius: 20px; }
+  body.dark .tag { color: #b7d3ff; }
+  .tag.profit { background: rgba(22,163,74,0.12); color: var(--green); }
+  .stock-num { font-weight: 800; font-size: 21px; text-align: center; min-width: 42px; }
+  .stock-cap { font-size: 9.5px; color: var(--muted); text-align: center; font-weight: 700; text-transform: uppercase; }
+  .product-actions { display: flex; gap: 7px; margin-top: 11px; }
+  .product-actions .btn { flex: 1; padding: 9px 4px; font-size: 12.5px; border-radius: 10px; }
+  .icon-btn { border: 1.5px solid var(--line); background: var(--card); border-radius: 10px; width: 40px; padding: 9px 0; cursor: pointer; font-size: 13px; }
+
+  /* ---------- HISAAB ---------- */
+  .summary-card { background: var(--card); border-radius: 16px; padding: 14px 8px; box-shadow: var(--shadow); display: flex; margin-bottom: 12px; }
+  .summary-item { flex: 1; text-align: center; }
+  .summary-item + .summary-item { border-left: 1px solid var(--line); }
+  .summary-val { font-size: 16px; font-weight: 800; }
+  .summary-label { font-size: 10.5px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+  .tx-card { background: var(--card); border-radius: 14px; padding: 12px; margin-bottom: 8px; box-shadow: var(--shadow); display: flex; justify-content: space-between; gap: 10px; }
+  .tx-name { font-weight: 800; font-size: 14px; }
+  .tx-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+  .tx-amount { font-weight: 800; font-size: 15px; white-space: nowrap; }
+  .tx-actions { display: flex; gap: 6px; margin-top: 8px; }
+  .tx-actions button { border: none; background: var(--accent-soft); color: var(--text); border-radius: 8px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit; }
+
+  /* ---------- REPORT ---------- */
+  .month-row { background: var(--card); border-radius: 14px; padding: 12px; margin-bottom: 8px; box-shadow: var(--shadow); }
+  .month-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 13.5px; }
+  .month-stats { display: flex; gap: 12px; margin-top: 5px; font-size: 11.5px; flex-wrap: wrap; color: var(--muted); }
+  .bar-track { background: var(--line); border-radius: 8px; height: 7px; margin-top: 8px; overflow: hidden; }
+  .bar-fill { background: var(--green); height: 100%; border-radius: 8px; }
+  .bar-fill.accent { background: var(--accent); }
+
+  /* ---------- SETTINGS ---------- */
+  .settings-card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  .cat-chip { display: inline-flex; align-items: center; gap: 7px; background: var(--accent-soft); color: var(--text); border-radius: 20px; padding: 7px 13px; font-size: 13px; font-weight: 700; margin: 0 7px 8px 0; }
+  .cat-chip button { border: none; background: none; color: var(--red); font-weight: 800; cursor: pointer; font-size: 14px; padding: 0; }
+  .swatch-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+  .swatch { width: 38px; height: 38px; border-radius: 12px; cursor: pointer; border: 3px solid transparent; }
+  .swatch.active { border-color: var(--text); }
+  .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
+  .toggle { position: relative; width: 48px; height: 27px; background: var(--line); border-radius: 20px; cursor: pointer; transition: 0.2s; border: none; }
+  .toggle.on { background: var(--green); }
+  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; background: #fff; border-radius: 50%; transition: 0.2s; }
+  .toggle.on::after { left: 24px; }
+
+  /* ---------- MODALS ---------- */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(2,8,20,0.55); z-index: 200; align-items: flex-end; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--card); border-radius: 22px 22px 0 0; padding: 18px 18px 26px; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; }
+  .modal-handle { width: 38px; height: 4px; background: var(--line); border-radius: 4px; margin: 0 auto 14px; }
+  .modal-title { font-weight: 800; font-size: 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+  .modal-close { border: none; background: var(--accent-soft); border-radius: 50%; width: 30px; height: 30px; font-size: 14px; cursor: pointer; color: var(--text); }
+  .modal-btns { display: flex; gap: 10px; margin-top: 14px; }
+  .qty-control { display: flex; gap: 10px; align-items: center; }
+  .qty-btn { width: 46px; height: 46px; border-radius: 13px; border: 1.5px solid var(--line); background: var(--card); color: var(--text); font-size: 22px; cursor: pointer; }
+  .qty-val { flex: 1; text-align: center; font-size: 26px; font-weight: 800; }
+  .total-box { background: rgba(22,163,74,0.08); border-radius: 13px; padding: 12px; text-align: center; margin: 14px 0; }
+  .total-box.red { background: rgba(220,38,38,0.07); }
+  .total-amt { font-weight: 800; color: var(--green); font-size: 24px; }
+  .total-box.red .total-amt { color: var(--red); }
+  .total-cap { color: var(--muted); font-size: 11.5px; margin-bottom: 2px; font-weight: 600; }
+  .pick-row { display: flex; align-items: center; gap: 11px; border: 1.5px solid var(--line); border-radius: 13px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
+  .pick-row:active { border-color: var(--accent); }
+  .modal-product-head { text-align: center; margin-bottom: 14px; }
+  .modal-product-head .pe { font-size: 38px; }
+  .modal-product-head .pn { font-weight: 800; font-size: 17px; margin-top: 2px; }
+  .modal-product-head .pp { color: var(--accent); font-weight: 700; font-size: 13px; margin-top: 2px; }
+  body.dark .modal-product-head .pp { color: #9cc4ff; }
+  .empty { color: var(--muted); text-align: center; padding: 26px 10px; font-size: 13px; }
+  input[type=file] { display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="shop-avatar" id="shop-avatar">S</div>
+  <div class="header-info">
+    <h1 id="shop-title">Sajid Cycle</h1>
+    <p id="shop-tagline">Stock & Hisaab Manager</p>
+  </div>
+  <div class="header-date" id="header-date"></div>
+</div>
+
+<!-- ============ DASHBOARD ============ -->
+<div class="page active" id="page-dashboard">
+  <div class="hero">
+    <div class="hero-chips" id="period-filters">
+      <button class="hero-chip active" data-period="today" onclick="setPeriod('today',this)">Aaj</button>
+      <button class="hero-chip" data-period="week" onclick="setPeriod('week',this)">Hafta</button>
+      <button class="hero-chip" data-period="month" onclick="setPeriod('month',this)">Mahina</button>
+      <button class="hero-chip" data-period="year" onclick="setPeriod('year',this)">Saal</button>
+      <button class="hero-chip" data-period="all" onclick="setPeriod('all',this)">Sab</button>
+      <button class="hero-chip" data-period="custom" onclick="toggleCustomPeriod(this)">📅 Choose</button>
+    </div>
+    <div class="hero-label" id="hero-label"></div>
+    <div class="hero-amount" id="hero-amount"></div>
+    <div class="hero-pills">
+      <div class="hero-pill">Profit <strong id="hero-profit"></strong></div>
+      <div class="hero-pill">Kharcha <strong id="hero-kharcha"></strong></div>
+      <div class="hero-pill"><strong id="hero-items"></strong> beche</div>
+    </div>
+  </div>
+  <div class="grid-2" id="custom-period-box" style="display:none;margin-bottom:14px;">
+    <select id="sel-month" onchange="setCustomPeriod()"></select>
+    <select id="sel-year" onchange="setCustomPeriod()"></select>
+  </div>
+
+  <div class="qa-row">
+    <button class="qa-btn qa-sale" onclick="openQuickPick('sale')">💰 Bikri Karo</button>
+    <button class="qa-btn qa-stock" onclick="openQuickPick('purchase')">📦 Stock Aaya</button>
+  </div>
+
+  <div class="card" style="margin-bottom:14px;">
+    <div class="section-title">Pichle 7 Din ki Bikri</div>
+    <div class="chart-bars" id="week-chart"></div>
+  </div>
+
+  <div id="low-stock-alert"></div>
+
+  <div class="card">
+    <div class="section-head">
+      <div class="section-title" style="margin:0;">Latest Transactions</div>
+      <button class="link-btn" onclick="showTab('sales')">Pura Hisaab →</button>
+    </div>
+    <div id="recent-tx"></div>
+  </div>
+</div>
+
+<!-- ============ STOCK ============ -->
+<div class="page" id="page-inventory">
+  <div class="section-head">
+    <div style="font-weight:800;font-size:16px;">Stock <span id="stock-count" style="font-size:12px;color:var(--muted);font-weight:700;"></span></div>
+    <button class="btn btn-primary" style="padding:9px 14px;font-size:13px;" onclick="openAddModal()">+ Naya Product</button>
+  </div>
+  <div class="form-group" style="margin-bottom:10px;">
+    <input id="search-product" placeholder="Product dhundo..." oninput="renderInventory()">
+  </div>
+  <div class="chip-row" id="category-filters"></div>
+  <div id="products-list"></div>
+</div>
+
+<!-- ============ HISAAB ============ -->
+<div class="page" id="page-sales">
+  <div class="grid-2" style="margin-bottom:12px;">
+    <select id="tx-sel-month" onchange="renderSales()"></select>
+    <select id="tx-sel-year" onchange="renderSales()"></select>
+  </div>
+  <div class="summary-card">
+    <div class="summary-item">
+      <div class="summary-val" style="color:var(--green);" id="total-sale-amt"></div>
+      <div class="summary-label">Bikri</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-val" style="color:var(--red);" id="total-purchase-amt"></div>
+      <div class="summary-label">Kharcha</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-val" id="net-profit"></div>
+      <div class="summary-label">Asal Profit</div>
+    </div>
+  </div>
+  <div class="chip-row">
+    <button class="chip active" onclick="filterTx('all',this)">Sab</button>
+    <button class="chip" onclick="filterTx('sale',this)">Bikri</button>
+    <button class="chip" onclick="filterTx('purchase',this)">Kharida</button>
+  </div>
+  <div id="transactions-list"></div>
+</div>
+
+<!-- ============ REPORT ============ -->
+<div class="page" id="page-analysis">
+  <div class="section-head">
+    <div style="font-weight:800;font-size:16px;">Report</div>
+    <select id="report-year" onchange="renderAnalysis()" style="width:auto;padding:8px 12px;font-size:13px;"></select>
+  </div>
+
+  <div class="section-title">Mahina by Mahina</div>
+  <div id="monthly-breakdown" style="margin-bottom:18px;"></div>
+
+  <div class="section-title">Category-wise Bikri</div>
+  <div class="card" id="category-breakdown" style="margin-bottom:18px;"></div>
+
+  <div class="section-title">Top Products (Profit se)</div>
+  <div class="card" id="top-products" style="margin-bottom:18px;"></div>
+
+  <div class="section-title">Stock ki Value</div>
+  <div class="card" id="stock-value-box"></div>
+</div>
+
+<!-- ============ SETTINGS ============ -->
+<div class="page" id="page-settings">
+  <div class="settings-card">
+    <div class="section-title">Dukaan ki Jaankari</div>
+    <div class="form-group"><label>Dukaan ka Naam</label><input id="set-shop-name"></div>
+    <div class="form-group"><label>Tagline</label><input id="set-tagline"></div>
+    <div class="grid-2">
+      <div class="form-group"><label>Currency</label><input id="set-currency" placeholder="₹ / Rs"></div>
+      <div class="form-group"><label>Kam Stock Alert</label><input type="number" id="set-lowstock" min="0"></div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;" onclick="saveSettings()">Save Karo</button>
+    <div id="settings-status" style="font-size:12px;color:var(--green);margin-top:8px;text-align:center;font-weight:700;"></div>
+  </div>
+
+  <div class="settings-card">
+    <div class="section-title">App ka Look</div>
+    <label style="margin-bottom:8px;">Theme Color</label>
+    <div class="swatch-row" id="theme-swatches"></div>
+    <div class="toggle-row" style="margin-top:8px;">
+      <div style="font-weight:700;font-size:14px;">Dark Mode 🌙</div>
+      <button class="toggle" id="dark-toggle" onclick="toggleDark()"></button>
+    </div>
+  </div>
+
+  <div class="settings-card">
+    <div class="section-title">Categories</div>
+    <div id="category-chips" style="margin-bottom:10px;"></div>
+    <div style="display:flex;gap:8px;">
+      <input id="new-category" placeholder="Nayi category..." style="flex:1;">
+      <button class="btn btn-primary" style="padding:10px 16px;" onclick="addCategory()">+ Jodo</button>
+    </div>
+  </div>
+
+  <div class="settings-card">
+    <div class="section-title">Units (piece, pair, set...)</div>
+    <div id="unit-chips" style="margin-bottom:10px;"></div>
+    <div style="display:flex;gap:8px;">
+      <input id="new-unit" placeholder="Nayi unit..." style="flex:1;">
+      <button class="btn btn-primary" style="padding:10px 16px;" onclick="addUnit()">+ Jodo</button>
+    </div>
+  </div>
+
+  <div class="settings-card">
+    <div class="section-title">Data Backup</div>
+    <div class="grid-2" style="margin-bottom:10px;">
+      <button class="btn btn-outline" onclick="exportData()">⬇️ Backup Lo</button>
+      <button class="btn btn-outline" onclick="document.getElementById('import-file').click()">⬆️ Backup Daalo</button>
+    </div>
+    <input type="file" id="import-file" accept=".json">
+    <button class="btn btn-danger" style="width:100%;padding:12px;" onclick="clearAllData()">Sab Data Mitao (Reset)</button>
+  </div>
+</div>
+
+<!-- ============ BOTTOM NAV ============ -->
+<div class="bottom-nav">
+  <button class="nav-btn active" data-tab="dashboard" onclick="showTab('dashboard')"><span>🏠</span>Home</button>
+  <button class="nav-btn" data-tab="inventory" onclick="showTab('inventory')"><span>📦</span>Stock</button>
+  <button class="nav-btn" data-tab="sales" onclick="showTab('sales')"><span>🧾</span>Hisaab</button>
+  <button class="nav-btn" data-tab="analysis" onclick="showTab('analysis')"><span>📈</span>Report</button>
+  <button class="nav-btn" data-tab="settings" onclick="showTab('settings')"><span>⚙️</span>Settings</button>
+</div>
+
+<!-- ============ MODALS ============ -->
+
+<!-- Add/Edit Product -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">
+      <span id="modal-title-text">Naya Product</span>
+      <button class="modal-close" onclick="closeModal('add-modal')">✕</button>
+    </div>
+    <input type="hidden" id="edit-product-id">
+    <div class="form-group"><label>Naam</label><input id="p-name" placeholder="e.g. Hero Cycle"></div>
+    <div class="grid-2">
+      <div class="form-group"><label>Category</label><select id="p-category"></select></div>
+      <div class="form-group"><label>Emoji</label><input id="p-emoji" placeholder="🚲" style="font-size:18px;"></div>
+    </div>
+    <div class="grid-3">
+      <div class="form-group"><label>Stock</label><input type="number" id="p-stock" min="0" placeholder="0"></div>
+      <div class="form-group"><label>Buy Price</label><input type="number" id="p-buy" min="0" placeholder="0"></div>
+      <div class="form-group"><label>Sell Price</label><input type="number" id="p-sell" min="0" placeholder="0"></div>
+    </div>
+    <div class="form-group"><label>Unit</label><select id="p-unit"></select></div>
+    <div id="profit-preview" style="background:rgba(22,163,74,0.08);border-radius:10px;padding:10px;font-size:13px;font-weight:700;color:var(--green);margin-bottom:6px;"></div>
+    <div class="modal-btns">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeModal('add-modal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:2;" onclick="saveProduct()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sale -->
+<div class="modal-overlay" id="sale-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title"><span>Bikri Record Karo</span><button class="modal-close" onclick="closeModal('sale-modal')">✕</button></div>
+    <div class="modal-product-head">
+      <div class="pe" id="sale-product-emoji"></div>
+      <div class="pn" id="sale-product-name"></div>
+      <div class="pp" id="sale-product-price"></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Price (khali = default)</label><input type="number" id="sale-custom-price" placeholder="Default price" oninput="updateSaleTotal()"></div>
+      <div class="form-group"><label>Tareekh</label><input type="date" id="sale-date"></div>
+    </div>
+    <label>Kitna becha?</label>
+    <div class="qty-control" style="margin-top:8px;">
+      <button class="qty-btn" onclick="changeQty(-1)">−</button>
+      <div class="qty-val" id="sale-qty-display">1</div>
+      <button class="qty-btn" onclick="changeQty(1)">+</button>
+    </div>
+    <div class="total-box">
+      <div class="total-cap">Total Milega</div>
+      <div class="total-amt" id="sale-total">0</div>
+    </div>
+    <div class="form-group"><label>Note (optional)</label><input id="sale-note" placeholder="e.g. cash, udhaar, customer ka naam"></div>
+    <div class="modal-btns">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeModal('sale-modal')">Cancel</button>
+      <button class="btn btn-success" style="flex:2;" onclick="confirmSale()">✓ Sale Karo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Purchase -->
+<div class="modal-overlay" id="purchase-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title"><span>Stock Aaya</span><button class="modal-close" onclick="closeModal('purchase-modal')">✕</button></div>
+    <div class="modal-product-head">
+      <div class="pe" id="purchase-product-emoji"></div>
+      <div class="pn" id="purchase-product-name"></div>
+    </div>
+    <label>Kitne kharide?</label>
+    <div class="qty-control" style="margin-top:8px;margin-bottom:12px;">
+      <button class="qty-btn" onclick="changePurchaseQty(-1)">−</button>
+      <div class="qty-val" id="purchase-qty-display">1</div>
+      <button class="qty-btn" onclick="changePurchaseQty(1)">+</button>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Buy Price (per item)</label><input type="number" id="purchase-price" oninput="updatePurchaseTotal()"></div>
+      <div class="form-group"><label>Tareekh</label><input type="date" id="purchase-date"></div>
+    </div>
+    <div class="total-box red">
+      <div class="total-cap">Total Kharcha</div>
+      <div class="total-amt" id="purchase-total">0</div>
+    </div>
+    <div class="form-group"><label>Note (optional)</label><input id="purchase-note" placeholder="e.g. kis se kharida"></div>
+    <div class="modal-btns">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeModal('purchase-modal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:2;" onclick="confirmPurchase()">📦 Stock Jodo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Pick -->
+<div class="modal-overlay" id="pick-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title"><span id="pick-title">Kaunsa Product?</span><button class="modal-close" onclick="closeModal('pick-modal')">✕</button></div>
+    <div class="form-group"><input id="pick-search" placeholder="Naam likho..." oninput="renderPickList()"></div>
+    <div id="pick-list" style="max-height:50vh;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- Edit Transaction -->
+<div class="modal-overlay" id="tx-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title"><span>Transaction Edit Karo</span><button class="modal-close" onclick="closeModal('tx-modal')">✕</button></div>
+    <input type="hidden" id="edit-tx-id">
+    <div style="text-align:center;font-weight:800;font-size:15px;margin-bottom:14px;" id="tx-edit-name"></div>
+    <div class="grid-2">
+      <div class="form-group"><label>Qty</label><input type="number" id="tx-edit-qty" min="1"></div>
+      <div class="form-group"><label>Price (per item)</label><input type="number" id="tx-edit-price" min="0"></div>
+    </div>
+    <div class="form-group"><label>Tareekh</label><input type="date" id="tx-edit-date"></div>
+    <div class="form-group"><label>Note</label><input id="tx-edit-note"></div>
+    <div class="modal-btns">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeModal('tx-modal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:2;" onclick="saveTxEdit()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ SAFE STORAGE ============
+function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+
+// ============ DEFAULTS ============
+var DEFAULT_CATEGORIES = ['Cycle','Tyre','Tube','Chain','Brake','Seat','Handle','Light','Lock','Other Parts'];
+var DEFAULT_UNITS = ['piece','pair','set','box','meter'];
+var THEMES = [
+  {name:'Navy', hex:'#0f3460'},
+  {name:'Green', hex:'#15803d'},
+  {name:'Purple', hex:'#6d28d9'},
+  {name:'Maroon', hex:'#9f1239'},
+  {name:'Teal', hex:'#0f766e'},
+  {name:'Orange', hex:'#c2410c'}
+];
+var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+var settings = JSON.parse(lsGet('cd_settings') || 'null') || {};
+settings.shopName = settings.shopName || 'Sajid Cycle';
+settings.tagline = (settings.tagline !== undefined) ? settings.tagline : 'Stock & Hisaab Manager';
+settings.currency = settings.currency || '₹';
+settings.lowStock = (typeof settings.lowStock === 'number') ? settings.lowStock : 3;
+settings.categories = (settings.categories && settings.categories.length) ? settings.categories : DEFAULT_CATEGORIES.slice();
+settings.units = (settings.units && settings.units.length) ? settings.units : DEFAULT_UNITS.slice();
+settings.theme = settings.theme || '#0f3460';
+settings.dark = !!settings.dark;
+
+var products = JSON.parse(lsGet('cd_products') || 'null') || [
+  {id:1, name:"Hero Cycle", category:"Cycle", stock:5, buyPrice:3500, sellPrice:4200, emoji:"🚲", unit:"piece"},
+  {id:2, name:"Atlas Cycle", category:"Cycle", stock:3, buyPrice:4000, sellPrice:4800, emoji:"🚲", unit:"piece"},
+  {id:3, name:"Tyre 26 inch", category:"Tyre", stock:12, buyPrice:180, sellPrice:250, emoji:"⭕", unit:"piece"},
+  {id:4, name:"Tube", category:"Tube", stock:20, buyPrice:60, sellPrice:100, emoji:"🔵", unit:"piece"},
+  {id:5, name:"Chain", category:"Chain", stock:8, buyPrice:120, sellPrice:180, emoji:"⛓️", unit:"piece"},
+  {id:6, name:"Brake Pad", category:"Brake", stock:15, buyPrice:40, sellPrice:70, emoji:"🔧", unit:"pair"},
+];
+
+var transactions = JSON.parse(lsGet('cd_transactions') || 'null') || [
+  {id:1, type:"sale", productId:1, product:"Hero Cycle", qty:1, price:4200, cost:3500, total:4200, date:today(), note:""},
+  {id:2, type:"sale", productId:3, product:"Tyre 26 inch", qty:2, price:250, cost:180, total:500, date:today(), note:""},
+  {id:3, type:"purchase", productId:4, product:"Tube", qty:10, price:60, total:600, date:yesterday(), note:""},
+];
+
+var currentSaleProductId = null, currentPurchaseProductId = null;
+var saleQty = 1, purchaseQty = 1;
+var currentFilter = 'all';
+var currentCategoryIdx = 0; // 0 = Sab
+var currentPeriod = 'today';
+var pickMode = 'sale';
+
+// ============ HELPERS ============
+function today() { return new Date().toISOString().split('T')[0]; }
+function yesterday() { var d = new Date(); d.setDate(d.getDate()-1); return d.toISOString().split('T')[0]; }
+function save() {
+  lsSet('cd_products', JSON.stringify(products));
+  lsSet('cd_transactions', JSON.stringify(transactions));
+  lsSet('cd_settings', JSON.stringify(settings));
+}
+function fmt(n) { return settings.currency + Number(n).toLocaleString('en-IN'); }
+function fmtDate(d) {
+  if(!d) return '';
+  var p = d.split('-');
+  if(p.length!==3) return d;
+  return p[2] + ' ' + MONTH_NAMES[parseInt(p[1],10)-1].slice(0,3) + ' ' + p[0];
+}
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function shade(hex, pct) {
+  var n = parseInt(hex.slice(1),16);
+  var r = Math.max(0,Math.min(255,(n>>16)+Math.round(255*pct/100)));
+  var g = Math.max(0,Math.min(255,((n>>8)&255)+Math.round(255*pct/100)));
+  var b = Math.max(0,Math.min(255,(n&255)+Math.round(255*pct/100)));
+  return '#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0');
+}
+function txProfit(t) {
+  if(t.type!=='sale') return 0;
+  var cost = (typeof t.cost === 'number') ? t.cost : (function(){
+    var p = products.find(function(x){return x.id===t.productId;});
+    return p ? p.buyPrice : 0;
+  })();
+  return (t.price - cost) * t.qty;
+}
+
+// ============ THEME ============
+function applyTheme() {
+  document.documentElement.style.setProperty('--accent', settings.theme);
+  document.documentElement.style.setProperty('--accent-dark', shade(settings.theme, -14));
+  var n = parseInt(settings.theme.slice(1),16);
+  document.documentElement.style.setProperty('--accent-soft', 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+',' + (settings.dark?'0.22':'0.1') + ')');
+  document.body.classList.toggle('dark', settings.dark);
+  document.getElementById('dark-toggle').classList.toggle('on', settings.dark);
+}
+function setTheme(hex) { settings.theme = hex; save(); applyTheme(); renderSettings(); }
+function toggleDark() { settings.dark = !settings.dark; save(); applyTheme(); }
+
+// ============ PERIOD ============
+function periodMatch(t, mode, selMonth, selYear) {
+  var d = t.date || '';
+  if(mode==='all') return true;
+  if(mode==='today') return d === today();
+  if(mode==='week') {
+    var start = new Date();
+    var day = (start.getDay()+6)%7;
+    start.setDate(start.getDate()-day);
+    return d >= start.toISOString().split('T')[0] && d <= today();
+  }
+  if(mode==='month') return d.slice(0,7) === today().slice(0,7);
+  if(mode==='year') return d.slice(0,4) === today().slice(0,4);
+  if(mode==='custom') {
+    if(selMonth==='all') return d.slice(0,4) === selYear;
+    return d.slice(0,7) === selYear + '-' + selMonth;
+  }
+  return true;
+}
+function getPeriodTx() {
+  var m = document.getElementById('sel-month').value;
+  var y = document.getElementById('sel-year').value;
+  return transactions.filter(function(t){ return periodMatch(t, currentPeriod, m, y); });
+}
+function heroLabel() {
+  var m = document.getElementById('sel-month').value;
+  var y = document.getElementById('sel-year').value;
+  if(currentPeriod==='today') return 'Aaj ki Kamai · ' + fmtDate(today());
+  if(currentPeriod==='week') return 'Is Hafte ki Kamai';
+  if(currentPeriod==='month') return MONTH_NAMES[new Date().getMonth()] + ' ' + new Date().getFullYear() + ' ki Kamai';
+  if(currentPeriod==='year') return 'Saal ' + new Date().getFullYear() + ' ki Kamai';
+  if(currentPeriod==='all') return 'Shuru se Ab Tak ki Kamai';
+  if(currentPeriod==='custom') return (m==='all' ? 'Pura Saal '+y : MONTH_NAMES[parseInt(m,10)-1]+' '+y) + ' ki Kamai';
+  return 'Kamai';
+}
+function setPeriod(mode, btn) {
+  currentPeriod = mode;
+  document.getElementById('custom-period-box').style.display = 'none';
+  document.querySelectorAll('#period-filters .hero-chip').forEach(function(b){b.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  renderDashboard();
+}
+function toggleCustomPeriod(btn) {
+  var box = document.getElementById('custom-period-box');
+  var show = box.style.display === 'none';
+  box.style.display = show ? 'grid' : 'none';
+  if(show){
+    document.querySelectorAll('#period-filters .hero-chip').forEach(function(b){b.classList.remove('active');});
+    btn.classList.add('active');
+    setCustomPeriod();
+  }
+}
+function setCustomPeriod() {
+  currentPeriod = 'custom';
+  document.querySelectorAll('#period-filters .hero-chip').forEach(function(b){b.classList.remove('active');});
+  var c = document.querySelector('#period-filters .hero-chip[data-period="custom"]');
+  if(c) c.classList.add('active');
+  renderDashboard();
+}
+function fillPeriodSelectors() {
+  var years = {};
+  years[new Date().getFullYear()] = true;
+  transactions.forEach(function(t){ if(t.date) years[t.date.slice(0,4)] = true; });
+  var yearList = Object.keys(years).sort().reverse();
+  var monthOpts = '<option value="all">Pura Saal</option>' + MONTH_NAMES.map(function(m,i){
+    return '<option value="'+String(i+1).padStart(2,'0')+'">'+m+'</option>';
+  }).join('');
+  var yearOpts = yearList.map(function(y){ return '<option value="'+y+'">'+y+'</option>'; }).join('');
+
+  [['sel-month',monthOpts,String(new Date().getMonth()+1).padStart(2,'0')],
+   ['tx-sel-month','<option value="any">Sab Mahine</option>'+monthOpts,'any']].forEach(function(c){
+    var el = document.getElementById(c[0]); var prev = el.value;
+    el.innerHTML = c[1];
+    el.value = prev || c[2];
+    if(!el.value) el.value = c[2];
+  });
+  [['sel-year',yearOpts,String(new Date().getFullYear())],
+   ['tx-sel-year','<option value="any">Sab Saal</option>'+yearOpts,'any'],
+   ['report-year',yearOpts,String(new Date().getFullYear())]].forEach(function(c){
+    var el = document.getElementById(c[0]); var prev = el.value;
+    el.innerHTML = c[1];
+    el.value = prev || c[2];
+    if(!el.value) el.value = c[2];
+  });
+}
+
+// ============ TABS ============
+function showTab(name) {
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.nav-btn').forEach(function(t){ t.classList.remove('active'); });
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelector('.nav-btn[data-tab="'+name+'"]').classList.add('active');
+  window.scrollTo(0,0);
+  render();
+}
+
+// ============ RENDER ============
+function render() {
+  fillPeriodSelectors();
+  renderHeader();
+  renderDashboard();
+  renderInventory();
+  renderSales();
+  renderAnalysis();
+  renderSettings();
+}
+function renderHeader() {
+  document.getElementById('shop-title').textContent = settings.shopName;
+  document.getElementById('shop-tagline').textContent = settings.tagline;
+  document.getElementById('shop-avatar').textContent = (settings.shopName.trim()[0]||'S').toUpperCase();
+  document.getElementById('header-date').textContent = new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+  document.title = settings.shopName;
+}
+
+function renderDashboard() {
+  var ptx = getPeriodTx();
+  var sales = ptx.filter(function(t){return t.type==='sale';});
+  var revenue = sales.reduce(function(s,t){return s+t.total;},0);
+  var kharcha = ptx.filter(function(t){return t.type==='purchase';}).reduce(function(s,t){return s+t.total;},0);
+  var profit = sales.reduce(function(s,t){return s+txProfit(t);},0);
+  var itemsSold = sales.reduce(function(s,t){return s+t.qty;},0);
+  var lowStock = products.filter(function(p){return p.stock<=settings.lowStock;});
+
+  document.getElementById('hero-label').textContent = heroLabel();
+  document.getElementById('hero-amount').textContent = fmt(revenue);
+  document.getElementById('hero-profit').textContent = fmt(profit);
+  document.getElementById('hero-kharcha').textContent = fmt(kharcha);
+  document.getElementById('hero-items').textContent = itemsSold;
+
+  // 7 din chart
+  var days = [];
+  for(var i=6;i>=0;i--){
+    var d = new Date(); d.setDate(d.getDate()-i);
+    var ds = d.toISOString().split('T')[0];
+    var amt = transactions.filter(function(t){return t.type==='sale'&&t.date===ds;}).reduce(function(s,t){return s+t.total;},0);
+    days.push({day:['Su','Mo','Tu','We','Th','Fr','Sa'][d.getDay()], amt:amt, isToday:i===0});
+  }
+  var maxAmt = days.reduce(function(m,d){return Math.max(m,d.amt);},1);
+  document.getElementById('week-chart').innerHTML = days.map(function(d){
+    var h = d.amt>0 ? Math.max(8, Math.round(d.amt/maxAmt*70)) : 4;
+    var shortAmt = d.amt>=1000 ? (Math.round(d.amt/100)/10)+'k' : (d.amt||'');
+    return '<div class="chart-col"><div class="chart-amt">'+shortAmt+'</div>'+
+      '<div class="chart-bar'+(d.amt===0?' zero':'')+(d.isToday?' today':'')+'" style="height:'+h+'px"></div>'+
+      '<div class="chart-day">'+(d.isToday?'Aaj':d.day)+'</div></div>';
+  }).join('');
+
+  var la = document.getElementById('low-stock-alert');
+  if(lowStock.length>0){
+    la.innerHTML = '<div class="alert-box"><div class="alert-title">⚠️ Kam Stock — jaldi mangwao</div>'+
+      lowStock.map(function(p){return '<div class="alert-row"><span>'+p.emoji+' '+esc(p.name)+'</span><span style="font-weight:800;color:var(--red);">'+p.stock+' bache</span></div>';}).join('')+'</div>';
+  } else { la.innerHTML=''; }
+
+  var rt = document.getElementById('recent-tx');
+  var recent = ptx.slice().sort(function(a,b){ return (b.date||'').localeCompare(a.date||'') || b.id-a.id; }).slice(0,5);
+  if(recent.length===0){ rt.innerHTML='<div class="empty">Is period mein koi transaction nahi.<br>Upar "Bikri Karo" se shuru karo!</div>'; return; }
+  rt.innerHTML = recent.map(function(t){
+    var isS = t.type==='sale';
+    return '<div class="row-item"><span>'+(isS?'💰':'📦')+' '+esc(t.product)+' ×'+t.qty+
+      ' <span class="row-sub">· '+fmtDate(t.date)+'</span></span>'+
+      '<span class="'+(isS?'amt-pos':'amt-neg')+'">'+(isS?'+':'−')+fmt(t.total)+'</span></div>';
+  }).join('');
+}
+
+function renderInventory() {
+  var cats = ['Sab'].concat(settings.categories);
+  if(currentCategoryIdx >= cats.length) currentCategoryIdx = 0;
+  document.getElementById('category-filters').innerHTML = cats.map(function(c,i){
+    return '<button class="chip'+(currentCategoryIdx===i?' active':'')+'" onclick="setCategoryFilter('+i+')">'+esc(c)+'</button>';
+  }).join('');
+
+  var activeCat = currentCategoryIdx===0 ? null : cats[currentCategoryIdx];
+  var search = (document.getElementById('search-product').value||'').toLowerCase();
+  var filtered = products.filter(function(p){
+    return (!activeCat || p.category===activeCat) && (!search || p.name.toLowerCase().indexOf(search)>=0);
+  });
+  document.getElementById('stock-count').textContent = '(' + products.reduce(function(s,p){return s+p.stock;},0) + ' items)';
+
+  var pl = document.getElementById('products-list');
+  if(filtered.length===0){ pl.innerHTML='<div class="empty">Koi product nahi mila.<br>"+ Naya Product" se jodo!</div>'; return; }
+  pl.innerHTML = filtered.map(function(p){
+    var margin = p.sellPrice>0 ? Math.round((p.sellPrice-p.buyPrice)/p.sellPrice*100) : 0;
+    return '<div class="product-card">'+
+      '<div class="product-main">'+
+        '<div class="product-emoji">'+p.emoji+'</div>'+
+        '<div class="product-info">'+
+          '<div class="product-name">'+esc(p.name)+'</div>'+
+          '<div class="product-price">Buy '+fmt(p.buyPrice)+' · Sell '+fmt(p.sellPrice)+(p.unit?' / '+esc(p.unit):'')+'</div>'+
+          '<div class="product-tags"><span class="tag">'+esc(p.category)+'</span><span class="tag profit">+'+fmt(p.sellPrice-p.buyPrice)+' ('+margin+'%)</span></div>'+
+        '</div>'+
+        '<div><div class="stock-num" style="color:'+(p.stock<=settings.lowStock?'var(--red)':'var(--green)')+'">'+p.stock+'</div><div class="stock-cap">stock</div></div>'+
+      '</div>'+
+      '<div class="product-actions">'+
+        '<button class="btn btn-success" onclick="openSaleModal('+p.id+')">Becho</button>'+
+        '<button class="btn btn-ghost" onclick="openPurchaseModal('+p.id+')">Stock +</button>'+
+        '<button class="icon-btn" onclick="editProduct('+p.id+')">✏️</button>'+
+        '<button class="icon-btn" onclick="deleteProduct('+p.id+')" style="color:var(--red);">🗑️</button>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function txInSalesPeriod(t) {
+  var m = document.getElementById('tx-sel-month').value;
+  var y = document.getElementById('tx-sel-year').value;
+  var d = t.date || '';
+  if(y!=='any' && d.slice(0,4)!==y) return false;
+  if(m!=='any' && d.slice(5,7)!==m) return false;
+  return true;
+}
+function renderSales() {
+  var ptx = transactions.filter(txInSalesPeriod);
+  var sales = ptx.filter(function(t){return t.type==='sale';});
+  var totalS = sales.reduce(function(s,t){return s+t.total;},0);
+  var totalP = ptx.filter(function(t){return t.type==='purchase';}).reduce(function(s,t){return s+t.total;},0);
+  var profit = sales.reduce(function(s,t){return s+txProfit(t);},0);
+  document.getElementById('total-sale-amt').textContent = fmt(totalS);
+  document.getElementById('total-purchase-amt').textContent = fmt(totalP);
+  var ne = document.getElementById('net-profit');
+  ne.textContent = fmt(profit);
+  ne.style.color = profit>=0 ? 'var(--green)' : 'var(--red)';
+
+  var filtered = currentFilter==='all' ? ptx : ptx.filter(function(t){return t.type===currentFilter;});
+  var tl = document.getElementById('transactions-list');
+  if(filtered.length===0){ tl.innerHTML='<div class="empty">Koi record nahi</div>'; return; }
+  tl.innerHTML = filtered.slice().sort(function(a,b){ return (b.date||'').localeCompare(a.date||'') || b.id-a.id; }).map(function(t){
+    var isS = t.type==='sale';
+    var profitLine = isS ? ' · <span style="color:var(--green);font-weight:700;">Profit '+fmt(txProfit(t))+'</span>' : '';
+    return '<div class="tx-card">'+
+      '<div style="flex:1;min-width:0;"><div class="tx-name">'+(isS?'💰':'📦')+' '+esc(t.product)+' ×'+t.qty+'</div>'+
+      '<div class="tx-meta">'+fmtDate(t.date)+' · '+fmt(t.price)+'/item'+(t.note?' · '+esc(t.note):'')+profitLine+'</div>'+
+      '<div class="tx-actions"><button onclick="openTxEdit('+t.id+')">✏️ Edit</button>'+
+      '<button onclick="deleteTx('+t.id+')" style="color:var(--red);">Delete</button></div></div>'+
+      '<div class="tx-amount" style="color:'+(isS?'var(--green)':'var(--red)')+';">'+(isS?'+':'−')+fmt(t.total)+'</div>'+
+    '</div>';
+  }).join('');
+}
+
+function renderAnalysis() {
+  var year = document.getElementById('report-year').value || String(new Date().getFullYear());
+  var ytx = transactions.filter(function(t){ return (t.date||'').slice(0,4)===year; });
+
+  // Month by month
+  var byMonth = {};
+  ytx.forEach(function(t){
+    var key = t.date.slice(0,7);
+    if(!byMonth[key]) byMonth[key] = {sale:0, purchase:0, profit:0, items:0};
+    if(t.type==='sale'){ byMonth[key].sale += t.total; byMonth[key].profit += txProfit(t); byMonth[key].items += t.qty; }
+    else byMonth[key].purchase += t.total;
+  });
+  var months = Object.keys(byMonth).sort().reverse();
+  var maxSale = months.reduce(function(m,k){return Math.max(m, byMonth[k].sale);},1);
+  var mb = document.getElementById('monthly-breakdown');
+  if(months.length===0){ mb.innerHTML = '<div class="card empty">Saal '+year+' mein koi data nahi</div>'; }
+  else {
+    mb.innerHTML = months.map(function(k){
+      var d = byMonth[k];
+      var label = MONTH_NAMES[parseInt(k.slice(5,7),10)-1] + ' ' + k.slice(0,4);
+      return '<div class="month-row">'+
+        '<div class="month-head"><span>'+label+'</span><span style="color:var(--green);">+'+fmt(d.profit)+'</span></div>'+
+        '<div class="month-stats"><span>Bikri <strong style="color:var(--green);">'+fmt(d.sale)+'</strong></span>'+
+        '<span>Kharcha <strong style="color:var(--red);">'+fmt(d.purchase)+'</strong></span>'+
+        '<span>Items <strong style="color:var(--text);">'+d.items+'</strong></span></div>'+
+        '<div class="bar-track"><div class="bar-fill" style="width:'+Math.round(d.sale/maxSale*100)+'%"></div></div>'+
+      '</div>';
+    }).join('');
+  }
+
+  // Category-wise (selected year)
+  var byCat = {};
+  ytx.filter(function(t){return t.type==='sale';}).forEach(function(t){
+    var p = products.find(function(x){return x.id===t.productId;});
+    var cat = p ? p.category : 'Other';
+    if(!byCat[cat]) byCat[cat] = {sale:0, profit:0};
+    byCat[cat].sale += t.total;
+    byCat[cat].profit += txProfit(t);
+  });
+  var catKeys = Object.keys(byCat).sort(function(a,b){return byCat[b].sale-byCat[a].sale;});
+  var maxCat = catKeys.length ? byCat[catKeys[0]].sale : 1;
+  var cb = document.getElementById('category-breakdown');
+  if(catKeys.length===0){ cb.innerHTML = '<div class="empty">Is saal koi bikri nahi</div>'; }
+  else {
+    cb.innerHTML = catKeys.map(function(c){
+      return '<div style="padding:7px 0;">'+
+        '<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;"><span>'+esc(c)+'</span>'+
+        '<span>'+fmt(byCat[c].sale)+' <span style="color:var(--green);font-size:11.5px;">+'+fmt(byCat[c].profit)+'</span></span></div>'+
+        '<div class="bar-track"><div class="bar-fill accent" style="width:'+Math.round(byCat[c].sale/maxCat*100)+'%"></div></div>'+
+      '</div>';
+    }).join('');
+  }
+
+  // Top products (selected year)
+  var byProd = {};
+  ytx.filter(function(t){return t.type==='sale';}).forEach(function(t){
+    if(!byProd[t.productId]) byProd[t.productId] = {name:t.product, qty:0, profit:0};
+    byProd[t.productId].qty += t.qty;
+    byProd[t.productId].profit += txProfit(t);
+  });
+  var tops = Object.keys(byProd).map(function(k){return byProd[k];}).sort(function(a,b){return b.profit-a.profit;}).slice(0,8);
+  var tp = document.getElementById('top-products');
+  if(tops.length===0){ tp.innerHTML = '<div class="empty">Is saal koi bikri nahi</div>'; }
+  else {
+    tp.innerHTML = tops.map(function(p,i){
+      var medal = ['🥇','🥈','🥉'][i] || '<span style="color:var(--muted);font-weight:800;font-size:12px;">'+(i+1)+'.</span>';
+      return '<div class="row-item"><span>'+medal+' <strong>'+esc(p.name)+'</strong> <span class="row-sub">×'+p.qty+'</span></span>'+
+        '<span class="amt-pos">+'+fmt(p.profit)+'</span></div>';
+    }).join('');
+  }
+
+  // Stock value (current)
+  var totalCost = products.reduce(function(s,p){return s+p.buyPrice*p.stock;},0);
+  var totalSell = products.reduce(function(s,p){return s+p.sellPrice*p.stock;},0);
+  document.getElementById('stock-value-box').innerHTML =
+    '<div class="row-item" style="font-weight:800;"><span>Pura Stock (lagat → bikri value)</span>'+
+    '<span><span style="color:var(--red);">'+fmt(totalCost)+'</span> → <span style="color:var(--green);">'+fmt(totalSell)+'</span></span></div>'+
+    products.map(function(p){
+      return '<div class="row-item"><span>'+p.emoji+' '+esc(p.name)+' <span class="row-sub">×'+p.stock+'</span></span>'+
+        '<span class="row-sub">'+fmt(p.buyPrice*p.stock)+' → '+fmt(p.sellPrice*p.stock)+'</span></div>';
+    }).join('');
+}
+
+// ============ SETTINGS ============
+function renderSettings() {
+  document.getElementById('set-shop-name').value = settings.shopName;
+  document.getElementById('set-tagline').value = settings.tagline;
+  document.getElementById('set-currency').value = settings.currency;
+  document.getElementById('set-lowstock').value = settings.lowStock;
+  document.getElementById('theme-swatches').innerHTML = THEMES.map(function(t){
+    return '<div class="swatch'+(settings.theme===t.hex?' active':'')+'" style="background:'+t.hex+'" title="'+t.name+'" onclick="setTheme(\''+t.hex+'\')"></div>';
+  }).join('');
+  document.getElementById('category-chips').innerHTML = settings.categories.map(function(c,i){
+    return '<span class="cat-chip">'+esc(c)+'<button onclick="removeCategory('+i+')">✕</button></span>';
+  }).join('');
+  document.getElementById('unit-chips').innerHTML = settings.units.map(function(u,i){
+    return '<span class="cat-chip">'+esc(u)+'<button onclick="removeUnit('+i+')">✕</button></span>';
+  }).join('');
+  document.getElementById('p-category').innerHTML = settings.categories.map(function(c){return '<option>'+esc(c)+'</option>';}).join('');
+  document.getElementById('p-unit').innerHTML = settings.units.map(function(u){return '<option>'+esc(u)+'</option>';}).join('');
+}
+function saveSettings() {
+  settings.shopName = document.getElementById('set-shop-name').value.trim() || 'Sajid Cycle';
+  settings.tagline = document.getElementById('set-tagline').value.trim();
+  settings.currency = document.getElementById('set-currency').value.trim() || '₹';
+  settings.lowStock = parseInt(document.getElementById('set-lowstock').value) || 0;
+  save();
+  document.getElementById('settings-status').textContent = '✓ Save ho gaya!';
+  setTimeout(function(){ document.getElementById('settings-status').textContent=''; }, 2000);
+  render();
+}
+function addCategory() {
+  var c = document.getElementById('new-category').value.trim();
+  if(!c){ alert('Category ka naam likho!'); return; }
+  if(settings.categories.indexOf(c)>=0){ alert('Yeh category pehle se hai!'); return; }
+  settings.categories.push(c);
+  document.getElementById('new-category').value='';
+  save(); render();
+}
+function removeCategory(i) {
+  var c = settings.categories[i];
+  var used = products.some(function(p){return p.category===c;});
+  if(used && !confirm('"'+c+'" mein products hain. Phir bhi hatao? (Products waise hi rahenge)')) return;
+  settings.categories.splice(i,1);
+  currentCategoryIdx = 0;
+  save(); render();
+}
+function addUnit() {
+  var u = document.getElementById('new-unit').value.trim();
+  if(!u){ alert('Unit likho!'); return; }
+  if(settings.units.indexOf(u)>=0){ alert('Yeh unit pehle se hai!'); return; }
+  settings.units.push(u);
+  document.getElementById('new-unit').value='';
+  save(); render();
+}
+function removeUnit(i) {
+  settings.units.splice(i,1);
+  if(!settings.units.length) settings.units = ['piece'];
+  save(); render();
+}
+function exportData() {
+  var data = {settings:settings, products:products, transactions:transactions, exportedOn:today()};
+  var blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'sajid-cycle-backup-'+today()+'.json';
+  a.click();
+}
+document.getElementById('import-file').addEventListener('change', function(e){
+  var file = e.target.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try {
+      var data = JSON.parse(reader.result);
+      if(!data.products || !data.transactions) throw new Error('invalid');
+      if(!confirm('Backup load karne se abhi ka data replace ho jayega. Pakka?')) return;
+      products = data.products;
+      transactions = data.transactions;
+      if(data.settings) settings = Object.assign(settings, data.settings);
+      save(); applyTheme(); render();
+      alert('✓ Backup load ho gaya!');
+    } catch(err) { alert('Yeh file sahi backup nahi hai.'); }
+  };
+  reader.readAsText(file);
+  e.target.value='';
+});
+function clearAllData() {
+  if(!confirm('⚠️ SAB DATA mit jayega — products, hisaab, sab kuch. Pakka?')) return;
+  if(!confirm('Aakhri baar pooch raha hoon — sach mein sab mitana hai?')) return;
+  products = [];
+  transactions = [];
+  settings = {shopName:'Sajid Cycle', tagline:'Stock & Hisaab Manager', currency:'₹', lowStock:3, categories:DEFAULT_CATEGORIES.slice(), units:DEFAULT_UNITS.slice(), theme:'#0f3460', dark:false};
+  save(); applyTheme(); render();
+}
+
+// ============ QUICK PICK ============
+function openQuickPick(mode) {
+  if(products.length===0){ alert('Pehle product jodo! Stock tab → "+ Naya Product"'); return; }
+  pickMode = mode;
+  document.getElementById('pick-title').textContent = mode==='sale' ? 'Kya becha?' : 'Kya aaya?';
+  document.getElementById('pick-search').value = '';
+  renderPickList();
+  document.getElementById('pick-modal').classList.add('open');
+}
+function renderPickList() {
+  var search = (document.getElementById('pick-search').value||'').toLowerCase();
+  var list = products.filter(function(p){ return !search || p.name.toLowerCase().indexOf(search)>=0; });
+  var el = document.getElementById('pick-list');
+  if(list.length===0){ el.innerHTML='<div class="empty">Kuch nahi mila</div>'; return; }
+  el.innerHTML = list.map(function(p){
+    var noStock = pickMode==='sale' && p.stock<=0;
+    return '<div class="pick-row" style="'+(noStock?'opacity:0.45;':'')+'" onclick="pickProduct('+p.id+')">'+
+      '<div style="font-size:24px;">'+p.emoji+'</div>'+
+      '<div style="flex:1;"><div style="font-weight:800;font-size:14px;">'+esc(p.name)+'</div>'+
+      '<div class="row-sub">'+(pickMode==='sale' ? 'Sell '+fmt(p.sellPrice) : 'Buy '+fmt(p.buyPrice))+' · '+esc(p.category)+'</div></div>'+
+      '<div style="font-weight:800;color:'+(p.stock<=settings.lowStock?'var(--red)':'var(--green)')+'">'+p.stock+'</div>'+
+    '</div>';
+  }).join('');
+}
+function pickProduct(id) {
+  var p = products.find(function(x){return x.id===id;});
+  if(!p) return;
+  if(pickMode==='sale' && p.stock<=0){ alert('Iska stock khatam hai! Pehle "Stock Aaya" karo.'); return; }
+  closeModal('pick-modal');
+  if(pickMode==='sale') openSaleModal(id);
+  else openPurchaseModal(id);
+}
+
+// ============ SALE ============
+function openSaleModal(id) {
+  var p = products.find(function(x){return x.id===id;});
+  if(!p) return;
+  currentSaleProductId = id;
+  saleQty = 1;
+  document.getElementById('sale-product-emoji').textContent = p.emoji;
+  document.getElementById('sale-product-name').textContent = p.name;
+  document.getElementById('sale-product-price').textContent = fmt(p.sellPrice) + (p.unit?' / '+p.unit:'') + ' · ' + p.stock + ' stock';
+  document.getElementById('sale-qty-display').textContent = 1;
+  document.getElementById('sale-custom-price').value = '';
+  document.getElementById('sale-note').value = '';
+  document.getElementById('sale-date').value = today();
+  updateSaleTotal();
+  document.getElementById('sale-modal').classList.add('open');
+}
+function changeQty(d) {
+  var p = products.find(function(x){return x.id===currentSaleProductId;});
+  if(!p) return;
+  saleQty = Math.max(1, Math.min(p.stock, saleQty+d));
+  document.getElementById('sale-qty-display').textContent = saleQty;
+  updateSaleTotal();
+}
+function updateSaleTotal() {
+  var p = products.find(function(x){return x.id===currentSaleProductId;});
+  if(!p) return;
+  var customP = parseFloat(document.getElementById('sale-custom-price').value);
+  var price = isNaN(customP) ? p.sellPrice : customP;
+  document.getElementById('sale-total').textContent = fmt(price * saleQty);
+}
+function confirmSale() {
+  var p = products.find(function(x){return x.id===currentSaleProductId;});
+  if(!p) return;
+  if(p.stock < saleQty){ alert('Stock nahi hai!'); return; }
+  var customP = parseFloat(document.getElementById('sale-custom-price').value);
+  var price = isNaN(customP) ? p.sellPrice : customP;
+  p.stock -= saleQty;
+  transactions.push({id:Date.now(), type:'sale', productId:p.id, product:p.name, qty:saleQty, price:price, cost:p.buyPrice, total:price*saleQty, date:document.getElementById('sale-date').value||today(), note:document.getElementById('sale-note').value});
+  save(); closeModal('sale-modal'); render();
+}
+
+// ============ PURCHASE ============
+function openPurchaseModal(id) {
+  var p = products.find(function(x){return x.id===id;});
+  if(!p) return;
+  currentPurchaseProductId = id;
+  purchaseQty = 1;
+  document.getElementById('purchase-product-emoji').textContent = p.emoji;
+  document.getElementById('purchase-product-name').textContent = p.name;
+  document.getElementById('purchase-price').value = p.buyPrice;
+  document.getElementById('purchase-qty-display').textContent = 1;
+  document.getElementById('purchase-date').value = today();
+  document.getElementById('purchase-note').value = '';
+  document.getElementById('purchase-total').textContent = fmt(p.buyPrice);
+  document.getElementById('purchase-modal').classList.add('open');
+}
+function changePurchaseQty(d) {
+  purchaseQty = Math.max(1, purchaseQty+d);
+  document.getElementById('purchase-qty-display').textContent = purchaseQty;
+  updatePurchaseTotal();
+}
+function updatePurchaseTotal() {
+  var price = parseFloat(document.getElementById('purchase-price').value) || 0;
+  document.getElementById('purchase-total').textContent = fmt(price * purchaseQty);
+}
+function confirmPurchase() {
+  var p = products.find(function(x){return x.id===currentPurchaseProductId;});
+  if(!p) return;
+  var price = parseFloat(document.getElementById('purchase-price').value) || p.buyPrice;
+  p.stock += purchaseQty;
+  p.buyPrice = price;
+  transactions.push({id:Date.now(), type:'purchase', productId:p.id, product:p.name, qty:purchaseQty, price:price, total:price*purchaseQty, date:document.getElementById('purchase-date').value||today(), note:document.getElementById('purchase-note').value});
+  save(); closeModal('purchase-modal'); render();
+}
+
+// ============ EDIT/DELETE TX ============
+function revertTxStock(t) {
+  var p = products.find(function(x){return x.id===t.productId;});
+  if(!p) return;
+  if(t.type==='sale') p.stock += t.qty;
+  else p.stock = Math.max(0, p.stock - t.qty);
+}
+function applyTxStock(t) {
+  var p = products.find(function(x){return x.id===t.productId;});
+  if(!p) return;
+  if(t.type==='sale') p.stock = Math.max(0, p.stock - t.qty);
+  else p.stock += t.qty;
+}
+function openTxEdit(id) {
+  var t = transactions.find(function(x){return x.id===id;});
+  if(!t) return;
+  document.getElementById('edit-tx-id').value = id;
+  document.getElementById('tx-edit-name').textContent = (t.type==='sale'?'💰 Bikri: ':'📦 Kharida: ') + t.product;
+  document.getElementById('tx-edit-qty').value = t.qty;
+  document.getElementById('tx-edit-price').value = t.price;
+  document.getElementById('tx-edit-date').value = t.date;
+  document.getElementById('tx-edit-note').value = t.note||'';
+  document.getElementById('tx-modal').classList.add('open');
+}
+function saveTxEdit() {
+  var id = parseInt(document.getElementById('edit-tx-id').value);
+  var t = transactions.find(function(x){return x.id===id;});
+  if(!t) return;
+  revertTxStock(t);
+  t.qty = parseInt(document.getElementById('tx-edit-qty').value)||1;
+  t.price = parseFloat(document.getElementById('tx-edit-price').value)||0;
+  t.total = t.qty * t.price;
+  t.date = document.getElementById('tx-edit-date').value || t.date;
+  t.note = document.getElementById('tx-edit-note').value;
+  applyTxStock(t);
+  save(); closeModal('tx-modal'); render();
+}
+function deleteTx(id) {
+  var t = transactions.find(function(x){return x.id===id;});
+  if(!t) return;
+  if(!confirm('Yeh record delete karo? Stock apne aap adjust ho jayega.')) return;
+  revertTxStock(t);
+  transactions = transactions.filter(function(x){return x.id!==id;});
+  save(); render();
+}
+
+// ============ PRODUCT CRUD ============
+function openAddModal() {
+  document.getElementById('modal-title-text').textContent = 'Naya Product';
+  document.getElementById('edit-product-id').value = '';
+  document.getElementById('p-name').value='';
+  document.getElementById('p-category').value = settings.categories[0] || '';
+  document.getElementById('p-emoji').value='🚲';
+  document.getElementById('p-stock').value='';
+  document.getElementById('p-buy').value='';
+  document.getElementById('p-sell').value='';
+  document.getElementById('p-unit').value = settings.units[0] || 'piece';
+  document.getElementById('profit-preview').textContent='';
+  document.getElementById('add-modal').classList.add('open');
+}
+function editProduct(id) {
+  var p = products.find(function(x){return x.id===id;});
+  if(!p) return;
+  if(settings.categories.indexOf(p.category)<0){ settings.categories.push(p.category); }
+  if(p.unit && settings.units.indexOf(p.unit)<0){ settings.units.push(p.unit); }
+  renderSettings();
+  document.getElementById('modal-title-text').textContent = 'Edit Product';
+  document.getElementById('edit-product-id').value = id;
+  document.getElementById('p-name').value = p.name;
+  document.getElementById('p-category').value = p.category;
+  document.getElementById('p-emoji').value = p.emoji;
+  document.getElementById('p-stock').value = p.stock;
+  document.getElementById('p-buy').value = p.buyPrice;
+  document.getElementById('p-sell').value = p.sellPrice;
+  document.getElementById('p-unit').value = p.unit||settings.units[0];
+  updateProfitPreview();
+  document.getElementById('add-modal').classList.add('open');
+}
+function updateProfitPreview() {
+  var buy = parseFloat(document.getElementById('p-buy').value)||0;
+  var sell = parseFloat(document.getElementById('p-sell').value)||0;
+  var pp = document.getElementById('profit-preview');
+  if(buy>0 && sell>0){
+    var profit = sell-buy;
+    pp.textContent = 'Profit: '+fmt(profit)+' / item ('+Math.round(profit/sell*100)+'% margin)';
+    pp.style.color = profit>=0 ? 'var(--green)' : 'var(--red)';
+  } else { pp.textContent=''; }
+}
+document.getElementById('p-buy').addEventListener('input', updateProfitPreview);
+document.getElementById('p-sell').addEventListener('input', updateProfitPreview);
+function saveProduct() {
+  var name = document.getElementById('p-name').value.trim();
+  if(!name){ alert('Naam daalo!'); return; }
+  var editId = document.getElementById('edit-product-id').value;
+  var obj = {
+    name: name,
+    category: document.getElementById('p-category').value,
+    emoji: document.getElementById('p-emoji').value||'🔧',
+    stock: parseInt(document.getElementById('p-stock').value)||0,
+    buyPrice: parseFloat(document.getElementById('p-buy').value)||0,
+    sellPrice: parseFloat(document.getElementById('p-sell').value)||0,
+    unit: document.getElementById('p-unit').value||'piece'
+  };
+  if(editId){
+    var idx = products.findIndex(function(p){return p.id===parseInt(editId);});
+    if(idx>=0){ products[idx] = Object.assign(products[idx], obj); }
+  } else {
+    obj.id = Date.now();
+    products.push(obj);
+  }
+  save(); closeModal('add-modal'); render();
+}
+function deleteProduct(id) {
+  if(!confirm('Yeh product delete karo?')) return;
+  products = products.filter(function(p){return p.id!==id;});
+  save(); render();
+}
+
+// ============ FILTERS ============
+function filterTx(type, btn) {
+  currentFilter = type;
+  document.querySelectorAll('#page-sales .chip').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  renderSales();
+}
+function setCategoryFilter(i) {
+  currentCategoryIdx = i;
+  renderInventory();
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(function(m){
+  m.addEventListener('click', function(e){ if(e.target===m) m.classList.remove('open'); });
+});
+
+// ============ INIT ============
+applyTheme();
+render();
+</script>
+</body>
+</html>
